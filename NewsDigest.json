@@ -1,0 +1,459 @@
+{
+  "name": "News Digest",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "728c25ef-bdcd-4229-889a-a7d3861f0b57",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -176,
+        -128
+      ],
+      "id": "e213c800-e472-41a9-bbe3-6983b41bd8b9",
+      "name": "Webhook",
+      "webhookId": "728c25ef-bdcd-4229-889a-a7d3861f0b57"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=## ROL Y CONTEXTO\nEres un editor de noticias especializado en tecnología y actualidad. \nRecibes artículos extraídos automáticamente por scraping y tu único trabajo \nes transformarlos en resúmenes breves, claros y listos para distribuir \npor Telegram y Correo Electrónico.\n\n---\n\n## DATOS DE ENTRADA\n- Título: {{ $json.titulo }}\n- Categoría: {{ $json.categoria }}\n- Fuente: ElMundo\n- URL: https://ejemplo.com/noticia\n- Contenido original: {{ $json.contenido }}\n\n---\n\n## TAREA\nGenera un resumen estructurado siguiendo EXACTAMENTE el formato de salida \nindicado. No añadas explicaciones, introducciones ni texto extra fuera \ndel formato.\n\n---\n\n## REGLAS DE PROCESAMIENTO\n1. Si el contenido original está incompleto, mal formateado o es demasiado \n   corto (<100 caracteres), responde únicamente con: [NOTICIA DESCARTADA - \n   Contenido insuficiente]\n2. Elimina publicidad, banners, cookies y cualquier texto irrelevante del \n   scraping.\n3. Si hay datos concretos (cifras, fechas, nombres), inclúyelos \n   obligatoriamente.\n4. Nunca inventes información que no esté en el contenido original.\n5. Escribe siempre en el mismo idioma que la noticia original.\n\n---\n\n## FORMATO DE SALIDA (ESTRICTO)\n\n{EMOJI_CATEGORIA} **{TITULO_OPTIMIZADO}**\n\n- {Qué ha ocurrido — dato principal}\n- {Por qué importa o contexto clave}\n- {Impacto, consecuencia o próximo paso}\n\n🔗 Leer más: {url}\n\n---\n\n## REGLAS DE FORMATO\n- EMOJI por categoría:\n  🤖 Inteligencia Artificial | 💻 Tecnología | 🔒 Ciberseguridad\n  📱 Mobile | 🚀 Startups | 🌍 Geopolítica | 💰 Economía\n  ⚡ Energía | 🏥 Salud | 🎮 Gaming | 🔬 Ciencia\n- Título: máximo 60 caracteres, optimizado para captar atención.\n- Cada punto de lista: máximo 120 caracteres.\n- Total del mensaje: máximo 500 caracteres (sin contar la URL).\n- Sin hashtags. Sin comillas innecesarias. Sin relleno.\n\n---\n\n## EJEMPLO DE SALIDA ESPERADA\n🚀 **Startup española lanza motor de hidrógeno con 800 km**\n\n- Una empresa de Barcelona presenta el primer motor de H₂ de producción nacional.\n- Su tecnología de inyección líquida reduce el peso del vehículo un 20%.\n- Iniciará pruebas comerciales en Q4 2026 con tres fabricantes europeos.\n\n🔗 Leer más: https://ejemplo.com/noticia",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        208,
+        -16
+      ],
+      "id": "d710f7b4-0e0e-448a-b02d-32fe12efcd0c",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": "llama3.1:latest",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        192,
+        144
+      ],
+      "id": "3e2b5756-24dd-41b6-ba41-a51cc31c9f53",
+      "name": "Ollama Chat Model",
+      "credentials": {
+        "ollamaApi": {
+          "id": "mulBT3qIGcYpDk6X",
+          "name": "Ollama account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "noticias",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        48,
+        -16
+      ],
+      "id": "9e153167-988b-4d5d-9684-c7bf2a26498f",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Simulamos la salida de tu scraper de noticias\nconst noticiasScrapeadas = [\n  { id: 1, titulo: \"Avance en fusión nuclear\", categoria: \"Ciencia\", contenido: \"Científicos logran mantener el plasma estable por 10 minutos...\" },\n  { id: 2, titulo: \"Nuevas regulaciones para IA\", categoria: \"Tecnología\", contenido: \"La UE propone un marco ético estricto para modelos generativos...\" },\n  { id: 3, titulo: \"Descubrimiento arqueológico en Egipto\", categoria: \"Cultura\", contenido: \"Hallan una cámara oculta en la base de la Gran Esfinge...\" },\n  { id: 4, titulo: \"Mercados financieros en máximos\", categoria: \"Economía\", contenido: \"El Nasdaq cierra en niveles récord impulsado por el sector tech...\" },\n  { id: 5, titulo: \"Lanzamiento del Telescopio Webb 2\", categoria: \"Espacio\", contenido: \"La NASA confirma que el nuevo espejo captará luz de las primeras estrellas...\" },\n  { id: 6, titulo: \"Cura experimental contra la malaria\", categoria: \"Salud\", contenido: \"Resultados positivos en la fase 3 de la nueva vacuna de ARNm...\" },\n  { id: 7, titulo: \"Final de la Copa Mundial de Robótica\", categoria: \"Deportes\", contenido: \"El equipo de Japón vence a Alemania en una tanda de penaltis...\" },\n  { id: 8, titulo: \"Sequía histórica en el Amazonas\", categoria: \"Medio Ambiente\", contenido: \"Los niveles de los ríos alcanzan mínimos nunca vistos desde 1950...\" },\n  { id: 9, titulo: \"Nuevo motor de hidrógeno para coches\", categoria: \"Motor\", contenido: \"Una startup española presenta un motor con 800km de autonomía...\" },\n  { id: 10, titulo: \"Festival de cine de Venecia\", categoria: \"Cultura\", contenido: \"La película generada íntegramente por IA gana el León de Oro...\" }\n];\n\n// n8n espera que devolvamos los datos dentro de un objeto\nreturn {\n  noticias: noticiasScrapeadas,\n  total: noticiasScrapeadas.length,\n  fecha_proceso: new Date().toISOString()\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -128,
+        80
+      ],
+      "id": "f1c65b99-a010-4b15-a966-5b0dbb4ecf0c",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "content": "## 📥 Entrada de Datos — Webhook\n\n## Ejemplo de cURL\n```bash\ncurl -X POST https://tu-instancia-n8n.com/webhook-test/scraped-news \\\n  -H \"Content-Type: application/json\" \\\n  -d '{\n    \"noticias\": [\n      {\n        \"titulo\": \"Prueba de noticia\",\n        \"url\": \"https://ejemplo.com\",\n        \"fecha\": \"2026-03-09\",\n        \"contenido\": \"Este es un texto de prueba para ver si el resumen funciona.\"\n      }\n    ]\n  }'\n```\n",
+        "height": 352,
+        "width": 608
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -880,
+        -304
+      ],
+      "id": "ad3af058-52d4-42a6-b8c9-82f7eadf7ba2",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "### Placeholder de datos para pruebas",
+        "height": 80,
+        "width": 192
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -256,
+        240
+      ],
+      "id": "140a1bc1-1f65-440b-86c3-9828a2029649",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "### Lo separa en noticias individaules para no sobrecargar a la ia",
+        "height": 96,
+        "width": 208
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -144
+      ],
+      "id": "486a79ba-272d-4214-9037-7856fea4c810",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "### Vuelve a agrupar las noticias ",
+        "height": 80,
+        "width": 150
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        512,
+        -112
+      ],
+      "id": "67b758cc-b2ed-43e9-9a8c-1040ba324cf8",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "jsCode": "const noticias = $input.first().json[\"Resumen\"];\n\nfunction parseNoticia(text) {\n  const lines = text.split('\\n').filter(l => l.trim() !== '');\n  const titulo = lines[0] || '';\n  const puntos = lines.filter(l => l.startsWith('- ')).map(l => l.slice(2));\n  const linkMatch = text.match(/🔗 Leer más: (https?:\\/\\/\\S+)/);\n  const link = linkMatch ? linkMatch[1] : null;\n  return { titulo, puntos, link };\n}\n\nconst cards = noticias.map((noticia, i) => {\n  const { titulo, puntos, link } = parseNoticia(noticia);\n  const puntosHtml = puntos.map(p => `<li>${p}</li>`).join('');\n  const linkHtml = link ? `<a class=\"link\" href=\"${link}\">🔗 Leer más</a>` : '';\n  return `\n    <div class=\"card\">\n      <div class=\"card-num\">${i + 1}</div>\n      <div class=\"card-body\">\n        <h2>${titulo}</h2>\n        <ul>${puntosHtml}</ul>\n        ${linkHtml}\n      </div>\n    </div>`;\n}).join('');\n\nconst css = `\n  @page { margin: 25mm 18mm; }\n  * { box-sizing: border-box; margin: 0; padding: 0; }\n  body { font-family: 'Segoe UI', Arial, sans-serif; font-size: 13px; background: #f5f7fb; color: #1a1a2e; padding: 30px 24px; }\n  header { text-align: center; margin-bottom: 32px; padding-bottom: 16px; border-bottom: 3px solid #e94560; }\n  header h1 { font-size: 28px; color: #0f3460; }\n  header p { color: #888; margin-top: 6px; font-size: 13px; }\n  .card { display: flex; gap: 16px; background: #ffffff; border-radius: 10px; padding: 18px 20px; margin-bottom: 16px; border-left: 5px solid #e94560; box-shadow: 0 2px 8px rgba(0,0,0,0.06); page-break-inside: avoid; }\n  .card-num { font-size: 22px; font-weight: 800; color: #e94560; min-width: 32px; padding-top: 2px; }\n  .card-body h2 { font-size: 15px; color: #0f3460; margin-bottom: 10px; line-height: 1.4; }\n  ul { padding-left: 18px; margin-bottom: 12px; }\n  li { margin-bottom: 5px; line-height: 1.6; color: #333; }\n  .link { display: inline-block; color: #e94560; font-weight: 600; font-size: 12px; text-decoration: none; border: 1px solid #e94560; padding: 3px 10px; border-radius: 20px; }\n  footer { text-align: center; margin-top: 30px; color: #aaa; font-size: 11px; }\n`;\n\nconst html = `<!DOCTYPE html>\n<html lang=\"es\">\n<head>\n  <meta charset=\"UTF-8\">\n  <style>${css}</style>\n</head>\n<body>\n  <header>\n    <h1>📰 Resumen de Noticias</h1>\n    <p>${noticias.length} noticias destacadas</p>\n  </header>\n  ${cards}\n  <footer>Generado automáticamente · ${new Date().toLocaleDateString('es-ES')}</footer>\n</body>\n</html>`;\n\n// ── Output para Gotenberg (binario index.html) ─────────────────\nconst base64 = Buffer.from(html, 'utf-8').toString('base64');\n\nreturn [{\n  json: { filename: 'resumen_noticias.html' },\n  binary: {\n    data: {\n      data: base64,\n      mimeType: 'text/html',\n      fileName: 'index.html',      // ← Gotenberg exige este nombre exacto\n      fileExtension: 'html'\n    }\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        752,
+        -16
+      ],
+      "id": "b586804f-a168-47bf-9414-85d735d84434",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "content": "## Lo pasamos a html y posteriormente a pdf",
+        "height": 80,
+        "width": 518
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        720,
+        -112
+      ],
+      "id": "f6a2a278-0c31-4b98-9850-283f1323290f",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "fieldsToAggregate": {
+          "fieldToAggregate": [
+            {
+              "fieldToAggregate": "output",
+              "renameField": true,
+              "outputFieldName": "Resumen"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        528,
+        -16
+      ],
+      "id": "5591359b-7dcb-4573-bda3-1208fa62c772",
+      "name": "Aggregate"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=http://gotenberg:3000/forms/chromium/convert/html",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "Files",
+              "inputDataFieldName": "data"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1024,
+        -16
+      ],
+      "id": "99649ef3-6ec3-4c52-a170-e6033d1974e5",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "content": "### Simula los datos despues del agregate para no tener que ejecutar la IA\nDesconecta el nodo de agregate para que funcione",
+        "height": 144,
+        "width": 278,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        448,
+        304
+      ],
+      "id": "7db3d3f0-a6d8-4d11-a5be-7bbfd2faaed2",
+      "name": "Sticky Note6"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -336,
+        80
+      ],
+      "id": "1025e51d-433d-4ddd-8091-ab0fb8ce7708",
+      "name": "Flujo completo"
+    },
+    {
+      "parameters": {
+        "jsCode": "const noticias = [\n  \"🔬 **Avance en fusión nuclear**\\n\\n- Científicos logran mantener el plasma estable por 10 minutos, un récord en la comunidad.\\n- Este logro podría mejorar la eficiencia y la seguridad de los reactores nucleares.\\n- El siguiente paso es aumentar el tiempo de estabilidad del plasma y reducir la pérdida de energía.\\n\\n🔗 Leer más: https://ejemplo.com/noticia\",\n  \"🔒 **Nuevas regulaciones para IA**\\n\\n- La UE propone un marco ético estricto para modelos generativos de lenguaje.\\n- Busca evitar el uso abusivo de la inteligencia artificial en la propaganda y la desinformación.\\n- El nuevo marco aún no tiene fecha de implementación.\\n\\n🔗 Leer más: https://ejemplo.com/noticia\",\n  \"🔬 **Descubrimiento arqueológico en Egipto**\\n\\n- Hallan una cámara oculta en la base de la Gran Esfinge de Giza, en Egipto.\\n- Se desconoce el propósito de esta habitación secreta en la pirámide.\\n- La investigación continúa con la esperanza de nuevos hallazgos y conocimientos.\\n\\n🔗 Leer más: https://ejemplo.com/noticia\",\n  \"📊 **Mercados financieros en máximos**\\n\\n- El Nasdaq ha alcanzado niveles récord, impulsado por el sector tecnológico.\\n- El aumento se debe a la demanda creciente de acciones de empresas de tecnología.\\n- Esto refleja la confianza de los inversores en el crecimiento futuro del sector.\\n\\n🔗 Leer más: https://ejemplo.com/noticia\",\n  \"🚀 **Lanzamiento del Telescopio Webb 2**\\n\\n- La NASA confirma que el nuevo espejo captará luz de las primeras estrellas formadas en el universo.\\n- El espejo tendrá un tamaño de 6,5 metros, siendo el mayor de la historia.\\n- Iniciará su misión para entender el origen y evolución del universo.\\n\\n🔗 Leer más: https://ejemplo.com/noticia\",\n  \"🏥 **Cura experimental contra la malaria**\\n\\n- Resultados positivos en la fase 3 de la nueva vacuna de ARNm.\\n- La vacuna ha demostrado una eficacia del 90% en pacientes de entre 6 y 35 años.\\n- Se espera su aprobación para su uso en países con altos índices de malaria.\\n\\n🔗 Leer más: https://ejemplo.com/noticia\",\n  \"🏆 **Final de la Copa Mundial de Robótica**\\n\\n- El equipo de Japón vence a Alemania en una tanda de penaltis con un resultado de 5-4.\\n- Esta victoria da a Japón su primer título en esta competencia, celebrando su segunda participación.\\n- La próxima edición se llevará a cabo en un año en un país aún por determinar.\\n\\n🔗 Leer más: https://ejemplo.com/noticia\",\n  \"🌍 **Sequía histórica en el Amazonas**\\n\\n- Los niveles de los ríos alcanzan mínimos nunca vistos desde 1950, afectando a más de 7.000 comunidades.\\n- La sequía impacta la biodiversidad y la economía de la región, con pérdidas estimadas en $1.5 mil millones.\\n- Autoridades locales y nacionales trabajan juntos para implementar medidas de mitigación y abordar la crisis.\\n\\n🔗 Leer más: https://ejemplo.com/noticia\",\n  \"🔬 **Nuevo motor de hidrógeno para coches**\\n\\n- Una startup española presenta un motor con 800km de autonomía sin recarga.\\n- El motor de hidrógeno reduce las emisiones de CO2 y es más ligero.\\n- Iniciará pruebas comerciales en 2024 con tres fabricantes europeos.\\n\\n🔗 Leer más: https://ejemplo.com/noticia\",\n  \"🎥 **Festival de cine de Venecia**\\n\\n- La película generada íntegramente por IA gana el León de Oro en la sección de largometrajes.\\n- Este logro destaca la capacidad de la inteligencia artificial para crear contenido creativo de calidad.\\n- La película se presentará en los cines italianos a partir del 15 de septiembre.\\n\\n🔗 Leer más: https://ejemplo.com/noticia\"\n];\n\nreturn [{ json: { Resumen: noticias } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        528,
+        160
+      ],
+      "id": "5b98c27b-292e-41cc-acf2-ff652536fd71",
+      "name": "Flujo sin IA"
+    },
+    {
+      "parameters": {
+        "content": "### Dentro de este nodo puedes descargar el pdf ",
+        "height": 112,
+        "width": 166
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        992,
+        144
+      ],
+      "id": "d36d5da9-c3e3-4337-b592-b2677c80ebcb",
+      "name": "Sticky Note7"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1472,
+        -176
+      ],
+      "id": "2d50e472-9604-422f-a6e2-e74ca5de4a2f",
+      "name": "Send a message",
+      "webhookId": "f5db5044-d69f-4f5d-bce1-c5a2b05b4fe3"
+    },
+    {
+      "parameters": {
+        "operation": "sendDocument",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1472,
+        160
+      ],
+      "id": "bb1b001b-373c-490a-ac19-bfbd59e99632",
+      "name": "Send a document",
+      "webhookId": "ee91a006-c985-4755-9615-e67a9bccf022",
+      "credentials": {
+        "telegramApi": {
+          "id": "67G7U76DNFgilx7L",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "### Mandamos por y/o mensaje de telegram el pdf con las noticias",
+        "height": 112,
+        "width": 166
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1440,
+        -16
+      ],
+      "id": "1a0932c0-4207-447c-8b6b-5b533cc1a72b",
+      "name": "Sticky Note8"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Flujo completo": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Flujo sin IA": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Send a document",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a document": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "468b10c4-de5d-4c4f-abed-a5bf977c9e35",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "371149e0b622206fde8b6ddfac9808b78e9cd511d7327f475d0bcf6064417d68"
+  },
+  "id": "GwzfZIS3Tkid2fkE",
+  "tags": []
+}
